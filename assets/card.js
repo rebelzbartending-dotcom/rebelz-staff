@@ -74,6 +74,8 @@
       '<path d="' + d + '" fill="' + ray + '"/></svg>';
   }
 
+  // The ribbon names the team: bar staff are Bar crew, the rest get their own team name.
+  var CREW = { eventmanager: 'Event management', photographer: 'Photography team', support: 'Event support team' };
   function front(p) {
     var out = p.team === 'out';
     var len = String(p.name || '').length;
@@ -84,7 +86,7 @@
       '<div class="rl">' + [p.roleLabel, p.cityLabel].filter(Boolean).map(esc).join(' · ') + '</div>' +
       (out ? '<div class="ev">' + esc(p.event ? p.event : 'Event partner') + '</div>' : '') +
       '<div class="num">' + esc(p.id) + '</div></div>' +
-      '<div class="strip"><span>Bar crew</span></div></div>';
+      '<div class="strip"><span>' + esc(CREW[p.role] || 'Bar crew') + '</span></div></div>';
   }
 
   function back(p) {

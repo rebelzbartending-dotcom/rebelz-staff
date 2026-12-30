@@ -7,11 +7,14 @@ var STAFF = (function () {
   var ROLES = {
     seniorlead: 'Senior team leader',
     lead: 'Team leader',
+    eventmanager: 'Event manager',
     senior: 'Senior bartender',
     bartender: 'Bartender',
     flair: 'Flair bartender',
     barista: 'Barista',
     helper: 'Bar helper',
+    photographer: 'Photographer',
+    support: 'Event support team',
     trainee: 'Trainee'
   };
   var TEAMS = { reg: 'Regular team', out: 'Outsourced team' };
