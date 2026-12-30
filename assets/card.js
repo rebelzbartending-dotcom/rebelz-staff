@@ -1,5 +1,6 @@
 /* Rebelz staff ID card: front and back, drawn in HTML so it prints sharp.
- * Card size is the standard ID / bank card size, 54 x 85.6 mm, portrait.
+ * Card design is 54 x 85.6 units, portrait. RBZ_CARD.cw widens it (in the same units) for bigger badges;
+ * the height always stays 85.6 and the print page scales the units to millimetres.
  * Every size inside is in em, and 1em = 1mm when printed.
  */
 (function () {
@@ -67,18 +68,20 @@
 
   // Sun rays behind the whole card, drawn as shapes so they print cleanly.
   var rayN = 0;
+  function cw() { var w = Number(window.RBZ_CARD && window.RBZ_CARD.cw); return w > 40 && w < 120 ? Math.round(w * 100) / 100 : 54; }
+  function wStyle() { var w = cw(); return w === 54 ? '' : ' style="--cw:' + w + '"'; }
   function rays(out) {
-    var id = 'rg' + (++rayN), cx = 27, cy = 34, R = 120, n = 36, d = '';
+    var W = cw(), id = 'rg' + (++rayN), cx = W / 2, cy = 34, R = 120, n = 36, d = '';
     for (var i = 0; i < n; i++) {
       var a1 = (i * 2) * Math.PI / n, a2 = (i * 2 + 1) * Math.PI / n;
       d += 'M' + cx + ' ' + cy + 'L' + (cx + R * Math.cos(a1)).toFixed(1) + ' ' + (cy + R * Math.sin(a1)).toFixed(1) +
         'L' + (cx + R * Math.cos(a2)).toFixed(1) + ' ' + (cy + R * Math.sin(a2)).toFixed(1) + 'Z';
     }
     var ray = out ? 'rgba(169,82,31,.09)' : 'rgba(232,181,42,.10)';
-    return '<svg class="rays" viewBox="0 0 54 85.6" preserveAspectRatio="none" aria-hidden="true">' +
+    return '<svg class="rays" viewBox="0 0 ' + W + ' 85.6" preserveAspectRatio="none" aria-hidden="true">' +
       (out ? '' : '<defs><radialGradient id="' + id + '" cx="' + cx + '" cy="' + cy + '" r="26" gradientUnits="userSpaceOnUse">' +
         '<stop offset="0" stop-color="#e8b52a" stop-opacity=".30"/><stop offset="1" stop-color="#e8b52a" stop-opacity="0"/></radialGradient></defs>' +
-        '<rect width="54" height="85.6" fill="url(#' + id + ')"/>') +
+        '<rect width="' + W + '" height="85.6" fill="url(#' + id + ')"/>') +
       '<path d="' + d + '" fill="' + ray + '"/></svg>';
   }
 
@@ -87,7 +90,7 @@
   function front(p) {
     var out = p.team === 'out';
     var len = String(p.name || '').length;
-    return '<div class="idc front ' + (out ? 'out' : 'reg') + '">' + rays(out) +
+    return '<div class="idc front ' + (out ? 'out' : 'reg') + '"' + wStyle() + '>' + rays(out) +
       '<div class="head">' + logo() + '<div class="bnd"><b>Rebelz</b><span>Bartending Services</span></div></div>' +
       '<div class="medal">' + burst(out) + '<div class="pic">' + photo(p) + '</div></div>' +
       '<div class="who"><div class="nm' + (len > 22 ? ' xlong' : len > 14 ? ' long' : '') + '">' + esc(p.name) + '</div>' +
@@ -107,7 +110,7 @@
       ? '<div class="sec small">Outsourced staff' + (p.agency ? ' through ' + esc(p.agency) : '') +
         (p.event ? ', for ' + esc(p.event) + ' only' : ', for this event only') + '.</div>'
       : '<div class="sec small">This card belongs to Rebelz. If found, please return it.</div>';
-    return '<div class="idc back ' + (out ? 'out' : 'reg') + '">' + rays(out) +
+    return '<div class="idc back ' + (out ? 'out' : 'reg') + '"' + wStyle() + '>' + rays(out) +
       '<div class="bhead">' + logo() + '<div><b>' + esc(C.COMPANY || 'Rebelz Events and Promotion Pvt Ltd') + '</b><i class="mot">Think of party, think of us</i></div></div>' +
       em +
       '<div class="qr">' + qrSvg(verifyUrl(p)) + '<span>Scan to check this card</span></div>' +
@@ -119,5 +122,5 @@
       '</div>';
   }
 
-  window.RBZ_CARD = { front: front, back: back, verifyUrl: verifyUrl, qrSvg: qrSvg, fmtPhone: fmtPhone, esc: esc };
+  window.RBZ_CARD = { cw: 54, front: front, back: back, verifyUrl: verifyUrl, qrSvg: qrSvg, fmtPhone: fmtPhone, esc: esc };
 })();

@@ -1,5 +1,5 @@
 /* Rebelz staff ID card. 1em = 1mm when printed (set --u on a parent to scale it on screen). */
-.idc{--gold:#e8b52a;--gold2:#f6d36b;--copper:#a9521f;font-size:var(--u,4.2px);width:54em;height:85.6em;border-radius:3.4em;overflow:hidden;position:relative;display:flex;flex-direction:column;font-family:Outfit,system-ui,sans-serif;line-height:1.2;box-shadow:0 1.5em 4em rgba(0,0,0,.45);-webkit-print-color-adjust:exact;print-color-adjust:exact;flex:none;isolation:isolate}
+.idc{--gold:#e8b52a;--gold2:#f6d36b;--copper:#a9521f;font-size:var(--u,4.2px);width:calc(var(--cw,54) * 1em);height:85.6em;border-radius:3.4em;overflow:hidden;position:relative;display:flex;flex-direction:column;font-family:Outfit,system-ui,sans-serif;line-height:1.2;box-shadow:0 1.5em 4em rgba(0,0,0,.45);-webkit-print-color-adjust:exact;print-color-adjust:exact;flex:none;isolation:isolate}
 .idc *{box-sizing:border-box}
 .idc b,.idc span,.idc small,.idc i{display:block}
 .idc .rays{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
@@ -72,4 +72,4 @@
 .idc .sign small{border-top:.25em solid currentColor;padding-top:.6em}
 .idc .web{text-align:center;font-size:2.4em;color:var(--gold2);line-height:1}
 
-@media print{.idc{box-shadow:none;--u:1mm}}
+@media print{.idc{box-shadow:none;--u:var(--pu,1mm)}}

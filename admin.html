@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Owner dashboard for a bartending company's staff register. Lists staff with photo, team, role, city, contacts and a bar crew or mocktail crew tag, with filters, a detail panel to check and edit each person, and printable ID card sheets front and back. Black and gold.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261230d">
-<link rel="stylesheet" href="assets/card.css?v=20261230d">
+<link rel="stylesheet" href="assets/style.css?v=20261230e">
+<link rel="stylesheet" href="assets/card.css?v=20261230e">
 <style>
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 14px}
 .tabs button{background:transparent;color:var(--muted);border-color:var(--line);min-height:42px;padding:8px 16px}
@@ -67,14 +67,15 @@ dt{color:var(--muted)}dd{margin:0}
 .msg{white-space:pre-wrap;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px}
 #print{display:none}
 @media print{
-  @page{size:A4;margin:10mm}
+  @page{size:A4;margin:0}
   body::before,.demo{display:none}
   html,body{background:#fff!important}
   body>*:not(#print){display:none!important}
   #print{display:block}
-  .pg{display:grid;grid-template-columns:repeat(3,54mm);grid-template-rows:repeat(3,85.6mm);gap:4mm;justify-content:center;align-content:start;height:270mm;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
+  .pg{position:relative;width:210mm;height:296.5mm;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
   .pg+.pg{break-before:page;page-break-before:always}
-  .slot{outline:.2mm dashed #999;outline-offset:.6mm;border-radius:3.4mm}
+  .pg .slot{position:absolute}
+  .pg .cm{position:absolute;left:0;top:0;width:210mm;height:296.5mm}
 }
 </style>
 </head>
@@ -135,7 +136,10 @@ dt{color:var(--muted)}dd{margin:0}
         <div><label class="q" for="evName">Event on outsourced team cards <small>valid for this event only</small></label>
           <div class="row"><input type="text" id="evName" maxlength="50" placeholder="For example: New Year's Eve 2026" style="flex:1;min-width:200px"><button class="ghost sm" id="evSave">Save event</button></div>
           <div class="small muted" id="evMsg"></div></div>
-        <p class="muted small" style="margin:0">Each A4 sheet holds 9 cards: one page of fronts, then one page of backs. Print on thick card, both sides (flip on long edge), with "Background graphics" turned on, then cut along the dotted lines. In the print window you can also choose "Save as PDF" to send to a print shop.</p>
+        <div><label class="q" for="cardSize">Card size</label>
+          <select id="cardSize"><option value="badge">Big badge, 3.5 × 4.5 inches (4 per A4 sheet)</option><option value="card">Standard ID card, 54 × 86 mm (9 per A4 sheet)</option></select></div>
+        <p class="muted small" style="margin:0" id="sizeNote"></p>
+        <p class="muted small" style="margin:0">Each A4 sheet prints as two pages: the fronts, then their backs, placed so each back lands behind its own front. In the print window choose: paper A4, scale 100% or "Actual size" (not "Fit to page"), margins None, two-sided "Flip on long edge", and turn on "Background graphics". Cut along the small corner marks. Choose "Save as PDF" there to send the file to a print shop.</p>
         <div class="row"><button id="doPrint">Print cards</button><button class="ghost" id="markPrinted">Mark these as card printed</button><span class="muted small" id="printMsg"></span></div>
       </div>
       <div class="pv" id="pv" style="margin-top:16px"></div>
@@ -166,12 +170,12 @@ dt{color:var(--muted)}dd{margin:0}
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Staff details"><div class="sheet" id="sheet"></div></div>
 <div id="print"></div>
 
-<script src="config.js?v=20261230d"></script>
-<script src="assets/core.js?v=20261230d"></script>
-<script src="assets/qrcode.js?v=20261230d"></script>
-<script src="assets/demo-photos.js?v=20261230d"></script>
-<script src="assets/app.js?v=20261230d"></script>
-<script src="assets/card.js?v=20261230d"></script>
+<script src="config.js?v=20261230e"></script>
+<script src="assets/core.js?v=20261230e"></script>
+<script src="assets/qrcode.js?v=20261230e"></script>
+<script src="assets/demo-photos.js?v=20261230e"></script>
+<script src="assets/app.js?v=20261230e"></script>
+<script src="assets/card.js?v=20261230e"></script>
 <script>
 {
   const A = STAFF_APP, $ = id => document.getElementById(id), esc = A.esc;
@@ -499,6 +503,28 @@ dt{color:var(--muted)}dd{margin:0}
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 
   /* ----- ID cards ----- */
+  const SIZES = { badge: { w: 88.9, h: 114.3, name: '3.5 × 4.5 inch badge' }, card: { w: 54, h: 85.6, name: 'standard ID card' } };
+  function sizeNow() { return SIZES[$('cardSize').value] || SIZES.badge; }
+  // Units: the card is always 85.6 units tall, so 1 unit = height / 85.6 mm, and its width in units follows.
+  function useSize(z) { RBZ_CARD.cw = z.w / (z.h / 85.6); return z.h / 85.6; }
+  function sheetLayout(z) {
+    const gap = 8, edge = 10, W = 210, H = 296.5;
+    const cols = Math.max(1, Math.floor((W - 2 * edge + gap) / (z.w + gap)));
+    const rows = Math.max(1, Math.floor((H - 2 * edge + gap) / (z.h + gap)));
+    const x0 = (W - (cols * z.w + (cols - 1) * gap)) / 2, y0 = (H - (rows * z.h + (rows - 1) * gap)) / 2;
+    return { cols, rows, per: cols * rows, at: (r, c) => [x0 + c * (z.w + gap), y0 + r * (z.h + gap)] };
+  }
+  function cropMarks(z, spots) {
+    let d = '';
+    spots.forEach(([x, y]) => {
+      [[x, y, -1, -1], [x + z.w, y, 1, -1], [x, y + z.h, -1, 1], [x + z.w, y + z.h, 1, 1]].forEach(([px, py, sx, sy]) => {
+        d += `M${(px + sx * 1).toFixed(2)} ${py.toFixed(2)}h${(sx * 3).toFixed(2)}M${px.toFixed(2)} ${(py + sy * 1).toFixed(2)}v${(sy * 3).toFixed(2)}`;
+      });
+    });
+    return `<svg class="cm" viewBox="0 0 210 296.5" aria-hidden="true"><path d="${d}" stroke="#000" stroke-width=".2" fill="none"/></svg>`;
+  }
+  try { const k = localStorage.getItem('rbzCardSize'); if (SIZES[k]) $('cardSize').value = k; } catch (e) {}
+  $('cardSize').onchange = () => { try { localStorage.setItem('rbzCardSize', $('cardSize').value); } catch (e) {} renderCards(); };
   function cardList() {
     const w = (document.querySelector('input[name=which]:checked') || {}).value;
     if (w === 'ready') return staff.filter(s => s.status === 'approved');
@@ -511,9 +537,12 @@ dt{color:var(--muted)}dd{margin:0}
     $('nAll').textContent = staff.filter(s => s.status === 'approved' || s.status === 'printed').length;
     if (tab !== 'cards') return;
     if (document.activeElement !== $('evName')) $('evName').value = settings.outEvent || '';
-    const l = cardList();
+    const l = cardList(), z = sizeNow(), lay = sheetLayout(z);
+    $('sizeNote').textContent = `${lay.per} cards per A4 sheet` + (l.length ? `, so these ${l.length} cards need ${Math.ceil(l.length / lay.per)} sheet${Math.ceil(l.length / lay.per) > 1 ? 's' : ''}.` : '.');
+    useSize(z);
     $('pv').innerHTML = l.length ? l.map(s => RBZ_CARD.front(cardData(s)) + RBZ_CARD.back(cardData(s))).join('')
       : '<p class="muted">No cards to show. Only approved staff get cards. Approve people on the Staff tab, or choose another option above.</p>';
+    RBZ_CARD.cw = 54;
   }
   document.querySelectorAll('input[name=which]').forEach(r => r.onchange = renderCards);
   $('evSave').onclick = () => A.api('setEvent', { pin: PIN, event: $('evName').value }).then(r => {
@@ -529,19 +558,22 @@ dt{color:var(--muted)}dd{margin:0}
       return;
     }
     $('doPrint').dataset.warned = '';
+    const z = sizeNow(), lay = sheetLayout(z), pu = useSize(z);
+    const slot = (xy, inner) => `<div class="slot" style="left:${xy[0].toFixed(2)}mm;top:${xy[1].toFixed(2)}mm">${inner}</div>`;
     let html = '';
-    for (let i = 0; i < l.length; i += 9) {
-      const page = l.slice(i, i + 9).map(cardData);
-      html += '<div class="pg">' + page.map(p => `<div class="slot">${RBZ_CARD.front(p)}</div>`).join('') + '</div>';
-      // Backs: each row reversed, so they line up when the sheet is flipped on its long edge.
-      const backs = [];
-      for (let r = 0; r < page.length; r += 3) {
-        const row = page.slice(r, r + 3);
-        while (row.length < 3) row.push(null);
-        row.reverse().forEach(p => backs.push(p ? `<div class="slot">${RBZ_CARD.back(p)}</div>` : '<div></div>'));
-      }
-      html += '<div class="pg">' + backs.join('') + '</div>';
+    for (let i = 0; i < l.length; i += lay.per) {
+      const page = l.slice(i, i + lay.per).map(cardData);
+      const fr = [], bk = [], spots = [], bspots = [];
+      page.forEach((p, k) => {
+        const r = Math.floor(k / lay.cols), c = k % lay.cols;
+        const f = lay.at(r, c), b = lay.at(r, lay.cols - 1 - c); // backs mirrored left to right for a long-edge flip
+        spots.push(f); bspots.push(b);
+        fr.push(slot(f, RBZ_CARD.front(p))); bk.push(slot(b, RBZ_CARD.back(p)));
+      });
+      html += `<div class="pg" style="--pu:${pu.toFixed(4)}mm">${fr.join('')}${cropMarks(z, spots)}</div>`;
+      html += `<div class="pg" style="--pu:${pu.toFixed(4)}mm">${bk.join('')}${cropMarks(z, bspots)}</div>`;
     }
+    RBZ_CARD.cw = 54;
     $('print').innerHTML = html;
     try { window.print(); $('printMsg').textContent = ''; }
     catch (e) { $('printMsg').textContent = 'Printing is not available in this preview. It works on your live site.'; }
