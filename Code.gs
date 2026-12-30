@@ -9,11 +9,14 @@ var STAFF = (function () {
   var ROLES = {
     seniorlead: 'Senior team leader',
     lead: 'Team leader',
+    eventmanager: 'Event manager',
     senior: 'Senior bartender',
     bartender: 'Bartender',
     flair: 'Flair bartender',
     barista: 'Barista',
     helper: 'Bar helper',
+    photographer: 'Photographer',
+    support: 'Event support team',
     trainee: 'Trainee'
   };
   var TEAMS = { reg: 'Regular team', out: 'Outsourced team' };
@@ -72,8 +75,17 @@ var STAFF = (function () {
     return { type: 'image/' + m[1], b64: m[2] };
   }
   // How the admin placed the photo in the card frame: "zoom,x,y" (zoom 0.5 to 3, x and y -50 to 50 percent).
+  // New style "c:cx,cy,size,aspect": the circle the admin drew on the full photo
+  // (centre as a share of width and height, circle size as a share of width, photo height / width).
   function fit(s) {
-    var p = String(s || '').split(',').map(Number);
+    s = String(s || '');
+    if (/^c:/.test(s)) {
+      var q = s.slice(2).split(',').map(Number);
+      if (q.length !== 4 || q.some(function (n) { return !isFinite(n); })) return '';
+      var lim = function (n, a, b) { return Math.round(Math.min(b, Math.max(a, n)) * 10000) / 10000; };
+      return 'c:' + [lim(q[0], -0.5, 1.5), lim(q[1], -0.5, 1.5), lim(q[2], 0.05, 4), lim(q[3], 0.2, 5)].join(',');
+    }
+    var p = s.split(',').map(Number);
     if (p.length !== 3 || p.some(function (n) { return !isFinite(n); })) return '';
     var z = Math.min(3, Math.max(0.5, p[0])), x = Math.min(50, Math.max(-50, p[1])), y = Math.min(50, Math.max(-50, p[2]));
     return [Math.round(z * 100) / 100, Math.round(x * 10) / 10, Math.round(y * 10) / 10].join(',');
