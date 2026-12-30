@@ -50,6 +50,11 @@ dt{color:var(--muted)}dd{margin:0}
 @media(max-width:700px){.det{grid-template-columns:minmax(0,1fr)!important}}
 .sl{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:10px;font-size:14px;color:var(--muted);margin:6px 0}
 .sl input{accent-color:var(--gold);width:100%;min-height:32px}
+.full{margin:10px 0}
+.fullbox{margin-top:4px;height:180px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.fullbox img{max-width:100%;max-height:178px;width:auto;height:auto;display:block}
+.upl{position:relative;overflow:hidden;margin-top:6px}
+.upl input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .pv{display:flex;flex-wrap:wrap;gap:16px;--u:min(3.6px,1.6vw)}
 .copybox{display:flex;gap:8px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px;margin:8px 0}
 .copybox code{flex:1;overflow-wrap:anywhere;font-size:14px}
@@ -61,10 +66,11 @@ dt{color:var(--muted)}dd{margin:0}
 @media print{
   @page{size:A4;margin:10mm}
   body::before,.demo{display:none}
+  html,body{background:#fff!important}
   body>*:not(#print){display:none!important}
   #print{display:block}
-  .pg{display:grid;grid-template-columns:repeat(3,54mm);grid-auto-rows:85.6mm;gap:4mm;justify-content:center;page-break-after:always;break-after:page}
-  .pg:last-child{page-break-after:auto;break-after:auto}
+  .pg{display:grid;grid-template-columns:repeat(3,54mm);grid-template-rows:repeat(3,85.6mm);gap:4mm;justify-content:center;align-content:start;height:270mm;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
+  .pg+.pg{break-before:page;page-break-before:always}
   .slot{outline:.2mm dashed #999;outline-offset:.6mm;border-radius:3.4mm}
 }
 </style>
@@ -123,6 +129,9 @@ dt{color:var(--muted)}dd{margin:0}
           <label class="chip"><input type="radio" name="which" value="ready"><span>Approved, not printed yet (<b id="nReady">0</b>)</span></label>
           <label class="chip"><input type="radio" name="which" value="all"><span>All approved (<b id="nAll">0</b>)</span></label>
         </div>
+        <div><label class="q" for="evName">Event on outsourced team cards <small>valid for this event only</small></label>
+          <div class="row"><input type="text" id="evName" maxlength="50" placeholder="For example: New Year's Eve 2026" style="flex:1;min-width:200px"><button class="ghost sm" id="evSave">Save event</button></div>
+          <div class="small muted" id="evMsg"></div></div>
         <p class="muted small" style="margin:0">Each A4 sheet holds 9 cards: one page of fronts, then one page of backs. Print on thick card, both sides (flip on long edge), with "Background graphics" turned on, then cut along the dotted lines. In the print window you can also choose "Save as PDF" to send to a print shop.</p>
         <div class="row"><button id="doPrint">Print cards</button><button class="ghost" id="markPrinted">Mark these as card printed</button><span class="muted small" id="printMsg"></span></div>
       </div>
@@ -209,7 +218,7 @@ dt{color:var(--muted)}dd{margin:0}
   const label = s => ({
     roleLabel: STAFF.ROLES[s.role] || '', cityLabel: STAFF.CITIES[s.city] || s.city, photoUrl: photos[s.photo] || ''
   });
-  const cardData = s => Object.assign({}, s, label(s));
+  const cardData = s => Object.assign({}, s, label(s), { event: s.team === 'out' ? (settings.outEvent || '') : '' });
 
   function shownList() {
     const q = $('q').value.trim().toLowerCase(), t = $('fTeam').value, c = $('fCity').value, cr = $('fCrew').value, st = $('fStatus').value;
@@ -274,13 +283,14 @@ dt{color:var(--muted)}dd{margin:0}
       <div class="det">
         <div class="ed">
           <div id="edCard" class="edcard"></div>
-          <p class="muted small" style="margin:8px 0 4px">Drag the photo, or use the sliders, until the face sits well in the circle.</p>
-          <label class="sl">Zoom <input type="range" id="fz" min="1" max="3" step="0.01"></label>
+          <p class="muted small" style="margin:8px 0 4px">Drag the photo, or use the sliders, until the face sits well in the circle. Zoom out to see more of the photo.</p>
+          <label class="sl">Zoom <input type="range" id="fz" min="0.5" max="3" step="0.01"></label>
           <label class="sl">Left / right <input type="range" id="fx" min="-50" max="50" step="0.5"></label>
           <label class="sl">Up / down <input type="range" id="fy" min="-50" max="50" step="0.5"></label>
-          <div class="row"><button class="ghost sm" id="fReset">Reset photo</button>
-            <label class="btn ghost sm" style="position:relative;overflow:hidden">Replace photo<input type="file" id="newPhoto" accept="image/*" style="position:absolute;inset:0;opacity:0"></label></div>
-          <div class="small muted" id="phMsg"></div>
+          <div class="row"><button class="ghost sm" id="fReset">Reset position</button></div>
+          <div class="full"><small class="muted">Photo they sent, in full</small><div class="fullbox" id="fullBox"></div></div>
+          <label class="btn sm wide upl">Upload a new photo<input type="file" id="newPhoto" accept="image/*"></label>
+          <div class="small muted" id="phMsg">If their photo isn't good, upload a better one here. It replaces theirs on the card.</div>
         </div>
         <div class="stack">
           <dl>
@@ -321,6 +331,7 @@ dt{color:var(--muted)}dd{margin:0}
       });
     }
     function draw() {
+      $('fullBox').innerHTML = photoUrl ? `<img src="${photoUrl}" alt="Full photo">` : '<span class="muted small">No photo yet</span>';
       $('edCard').innerHTML = RBZ_CARD.front(data());
       $('agWrap').classList.toggle('hidden', $('mTeam').value !== 'out');
       if ($('bothCards')) $('bothCards').innerHTML = RBZ_CARD.back(data());
@@ -356,7 +367,7 @@ dt{color:var(--muted)}dd{margin:0}
       A.facePhoto(file).then(url => A.api('setPhoto', { pin: PIN, id: s.id, photo: url }).then(r => {
         if (!r.ok) { $('phMsg').textContent = r.message; return; }
         photos[r.photo] = url; s.photo = r.photo; photoUrl = url; fz = 1; fx = 0; fy = 0;
-        $('phMsg').textContent = 'New photo saved.'; draw(); place();
+        $('phMsg').textContent = 'New photo saved. Place it in the circle, then approve or save.'; draw(); place();
       })).catch(e => { $('phMsg').textContent = e.message; });
     };
     draw(); place();
@@ -420,11 +431,15 @@ dt{color:var(--muted)}dd{margin:0}
     $('nReady').textContent = staff.filter(s => s.status === 'approved').length;
     $('nAll').textContent = staff.filter(s => s.status === 'approved' || s.status === 'printed').length;
     if (tab !== 'cards') return;
+    if (document.activeElement !== $('evName')) $('evName').value = settings.outEvent || '';
     const l = cardList();
     $('pv').innerHTML = l.length ? l.map(s => RBZ_CARD.front(cardData(s)) + RBZ_CARD.back(cardData(s))).join('')
       : '<p class="muted">No cards to show. Only approved staff get cards. Approve people on the Staff tab, or choose another option above.</p>';
   }
   document.querySelectorAll('input[name=which]').forEach(r => r.onchange = renderCards);
+  $('evSave').onclick = () => A.api('setEvent', { pin: PIN, event: $('evName').value }).then(r => {
+    $('evMsg').textContent = r.ok ? 'Saved. Outsourced cards now show this event.' : r.message; load();
+  });
   $('doPrint').onclick = () => {
     const l = cardList();
     if (!l.length) { $('printMsg').textContent = 'Pick some staff first.'; return; }

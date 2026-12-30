@@ -54,35 +54,54 @@
     return '<svg class="sun" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' +
       '<stop offset="0" stop-color="' + g[0] + '"/><stop offset="1" stop-color="' + g[1] + '"/></linearGradient></defs>' +
       '<polygon points="' + pts.join(' ') + '" fill="url(#' + id + ')"/>' +
-      '<circle cx="50" cy="50" r="39.5" fill="none" stroke="' + (out ? '#d4af37' : '#2a1b0c') + '" stroke-width=".8"/></svg>';
+      '<circle cx="50" cy="50" r="38.9" fill="none" stroke="' + (out ? '#d4af37' : '#2a1b0c') + '" stroke-width=".8"/></svg>';
+  }
+
+  // Sun rays behind the whole card, drawn as shapes so they print cleanly.
+  var rayN = 0;
+  function rays(out) {
+    var id = 'rg' + (++rayN), cx = 27, cy = 34, R = 120, n = 36, d = '';
+    for (var i = 0; i < n; i++) {
+      var a1 = (i * 2) * Math.PI / n, a2 = (i * 2 + 1) * Math.PI / n;
+      d += 'M' + cx + ' ' + cy + 'L' + (cx + R * Math.cos(a1)).toFixed(1) + ' ' + (cy + R * Math.sin(a1)).toFixed(1) +
+        'L' + (cx + R * Math.cos(a2)).toFixed(1) + ' ' + (cy + R * Math.sin(a2)).toFixed(1) + 'Z';
+    }
+    var ray = out ? 'rgba(169,82,31,.09)' : 'rgba(232,181,42,.10)';
+    return '<svg class="rays" viewBox="0 0 54 85.6" preserveAspectRatio="none" aria-hidden="true">' +
+      (out ? '' : '<defs><radialGradient id="' + id + '" cx="' + cx + '" cy="' + cy + '" r="26" gradientUnits="userSpaceOnUse">' +
+        '<stop offset="0" stop-color="#e8b52a" stop-opacity=".30"/><stop offset="1" stop-color="#e8b52a" stop-opacity="0"/></radialGradient></defs>' +
+        '<rect width="54" height="85.6" fill="url(#' + id + ')"/>') +
+      '<path d="' + d + '" fill="' + ray + '"/></svg>';
   }
 
   function front(p) {
     var out = p.team === 'out';
-    var strip = '<div class="strip bar"><span>Bar crew</span></div>';
-    return '<div class="idc front ' + (out ? 'out' : 'reg') + '">' +
-      '<div class="head">' + logo() + '<div class="brand"><b>Rebelz</b><span>Bartending</span></div>' +
-      '<div class="tag">' + (out ? 'Event<br>partner' : 'Team<br>Rebelz') + '</div></div>' +
+    var len = String(p.name || '').length;
+    return '<div class="idc front ' + (out ? 'out' : 'reg') + '">' + rays(out) +
+      '<div class="head">' + logo() + '<div class="bnd"><b>Rebelz</b><span>Bartending Services</span></div></div>' +
       '<div class="medal">' + burst(out) + '<div class="pic">' + photo(p) + '</div></div>' +
-      '<div class="who"><div class="nm' + (String(p.name).length > 24 ? ' xlong' : String(p.name).length > 15 ? ' long' : '') + '">' + esc(p.name) + '</div>' +
+      '<div class="who"><div class="nm' + (len > 22 ? ' xlong' : len > 14 ? ' long' : '') + '">' + esc(p.name) + '</div>' +
       '<div class="rl">' + [p.roleLabel, p.cityLabel].filter(Boolean).map(esc).join(' · ') + '</div>' +
-      (out && p.agency ? '<div class="ag">Through ' + esc(p.agency) + '</div>' : '') +
-      '<div class="num">' + esc(p.id) + '</div></div>' + strip + '</div>';
+      (out ? '<div class="ev">' + esc(p.event ? p.event : 'Event partner') + '</div>' : '') +
+      '<div class="num">' + esc(p.id) + '</div></div>' +
+      '<div class="strip"><span>Bar crew</span></div></div>';
   }
 
   function back(p) {
     var out = p.team === 'out';
     // Gold ink on the black regular card, dark ink on the ivory outsourced card.
     var sig = out ? C.SIGNATURE : (C.SIGNATURE_LIGHT || C.SIGNATURE);
-    var em = p.emName ? '<div class="sec"><small>In an emergency call</small><b>' + esc(p.emName) +
-      (p.emRelation ? ' <i>(' + esc(p.emRelation) + ')</i>' : '') + '</b><b>' + esc(fmtPhone(p.emPhone)) + '</b></div>' : '';
-    return '<div class="idc back ' + (out ? 'out' : 'reg') + '">' +
+    var em = C.EMERGENCY_PHONE
+      ? '<div class="emg"><small>In an emergency, call Rebelz</small><b>' + esc(C.EMERGENCY_PHONE) + '</b></div>' : '';
+    var who = out
+      ? '<div class="sec small">Outsourced staff' + (p.agency ? ' through ' + esc(p.agency) : '') +
+        (p.event ? ', for ' + esc(p.event) + ' only' : ', for this event only') + '.</div>'
+      : '<div class="sec small">This card belongs to Rebelz. If found, please return it.</div>';
+    return '<div class="idc back ' + (out ? 'out' : 'reg') + '">' + rays(out) +
       '<div class="bhead">' + logo() + '<div><b>' + esc(C.COMPANY || 'Rebelz Events and Promotion Pvt Ltd') + '</b><i class="mot">Think of party, think of us</i></div></div>' +
       em +
       '<div class="qr">' + qrSvg(verifyUrl(p)) + '<span>Scan to check this card</span></div>' +
-      '<div class="sec small">' +
-      (out ? 'Outsourced staff working at Rebelz events. ' : '') +
-      'This card belongs to Rebelz. If found, please return it' + (C.OFFICE_PHONE ? ' or call ' + esc(C.OFFICE_PHONE) : '') + '.</div>' +
+      who +
       '<div class="foot"><div class="sign">' +
       (sig ? '<img src="' + esc(sig) + '" alt="Signature">' : '<span class="blank"></span>') +
       '<small>Authorised signatory</small></div></div>' +

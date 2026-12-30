@@ -108,16 +108,13 @@
       img.src = url;
     });
   }
-  // Face photo: cropped to 3:4 portrait, 600 x 800.
+  // Face photo: kept whole (no cropping), longest side 1000px, so the admin can place it on the card.
   function facePhoto(file) {
     return loadImage(file).then(function (img) {
-      var w = img.naturalWidth, h = img.naturalHeight, tw = 600, th = 800;
-      var sw = w, sh = w * th / tw;
-      if (sh > h) { sh = h; sw = h * tw / th; }
-      var sx = (w - sw) / 2, sy = Math.max(0, (h - sh) * 0.3);
-      var c = document.createElement('canvas'); c.width = tw; c.height = th;
-      var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, tw, th);
-      x.drawImage(img, sx, sy, sw, sh, 0, 0, tw, th);
+      var w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, 1000 / Math.max(w, h));
+      var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+      var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(img, 0, 0, c.width, c.height);
       return c.toDataURL('image/jpeg', 0.85);
     });
   }

@@ -5,7 +5,7 @@ window.RBZ_DEMO_PHOTO = function (i) {
   var hair = ['#1c1611', '#2b1d14', '#120e0b', '#3a2a1c', '#1a1a1a', '#24170f'][i % 6];
   var shirt = ['#111', '#1d1d1d', '#0f1a1a', '#1a1111', '#121620', '#161410'][i % 6];
   var long = i % 3 === 1;
-  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400">' +
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="300" height="400">' +
     '<rect width="300" height="400" fill="' + bg + '"/>' +
     (long ? '<path d="M78 170 Q70 300 95 330 L205 330 Q230 300 222 170 Z" fill="' + hair + '"/>' : '') +
     '<path d="M40 400 Q45 300 150 290 Q255 300 260 400 Z" fill="' + shirt + '"/>' +

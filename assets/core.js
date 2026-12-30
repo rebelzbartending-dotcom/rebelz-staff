@@ -23,7 +23,8 @@ var STAFF = (function () {
     minAge: 18,          // youngest age that can register
     barAge: 21,          // age to serve alcohol
     aadhaarDigits: 4,    // 4 = last 4 digits only (recommended), 12 = full number
-    maxPerHour: 300      // safety limit on new registrations
+    maxPerHour: 300,     // safety limit on new registrations
+    outEvent: ''         // event name printed on outsourced team cards
   };
   var COLS = ['id', 'token', 'created', 'team', 'agency', 'name', 'phone', 'dob', 'city', 'role', 'emName', 'emRelation', 'emPhone',
     'aadhaar', 'photo', 'aadhaarFront', 'aadhaarBack', 'consent', 'status', 'statusAt', 'note', 'rulesAt', 'photoFit'];
@@ -68,11 +69,11 @@ var STAFF = (function () {
     if (m[2].length * 0.75 > maxBytes) return null;
     return { type: 'image/' + m[1], b64: m[2] };
   }
-  // How the admin placed the photo in the card frame: "zoom,x,y" (zoom 1 to 3, x and y -50 to 50 percent).
+  // How the admin placed the photo in the card frame: "zoom,x,y" (zoom 0.5 to 3, x and y -50 to 50 percent).
   function fit(s) {
     var p = String(s || '').split(',').map(Number);
     if (p.length !== 3 || p.some(function (n) { return !isFinite(n); })) return '';
-    var z = Math.min(3, Math.max(1, p[0])), x = Math.min(50, Math.max(-50, p[1])), y = Math.min(50, Math.max(-50, p[2]));
+    var z = Math.min(3, Math.max(0.5, p[0])), x = Math.min(50, Math.max(-50, p[1])), y = Math.min(50, Math.max(-50, p[2]));
     return [Math.round(z * 100) / 100, Math.round(x * 10) / 10, Math.round(y * 10) / 10].join(',');
   }
   function numbered(r) { return /^RBZ-/.test(String(r.id)); }
@@ -89,6 +90,7 @@ var STAFF = (function () {
       var v = raw[k];
       if (v === undefined || v === null || v === '') { s[k] = DEFAULTS[k]; continue; }
       if (k === 'open') s[k] = !(v === false || /^(false|no)$/i.test(String(v)));
+      else if (k === 'outEvent') s[k] = clean(v, 50);
       else s[k] = Number(v) || DEFAULTS[k];
     }
     s.aadhaarDigits = s.aadhaarDigits === 12 ? 12 : 4;
@@ -306,6 +308,12 @@ var STAFF = (function () {
       if (!r) return err('notfound', 'That person is not in the register.');
       [r.photo, r.aadhaarFront, r.aadhaarBack].forEach(function (f) { if (f) store.trashFile(f); });
       store.remove(r.id);
+      return { ok: true };
+    },
+    setEvent: function (store, req) {
+      var bad = checkPin(store, req.pin);
+      if (bad) return bad;
+      store.setSettings({ outEvent: clean(req.event, 50) });
       return { ok: true };
     },
     setOpen: function (store, req) {

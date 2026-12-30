@@ -12,6 +12,7 @@ window.RBZ_STAFF_CONFIG = {
   // Printed on the ID cards
   COMPANY: 'Rebelz Events and Promotion Pvt Ltd',
   WEBSITE: 'rebelzbartending.com',
+  EMERGENCY_PHONE: '+91 88850 21234',   // printed on the back of every card as the number to call in an emergency
   OFFICE_PHONE: '',            // e.g. '+91 98xxx xxxxx'. Left empty, it is not printed.
   // Your signature on the back of the cards: dark ink for the ivory card, gold ink for the black card.
   // Leave both empty to print a blank signing space instead.
