@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rebelz event partner registration</title>
+<meta name="claude:search" content="Mobile registration form for bartending staff to get a company ID card. Staff add a face photo, name, mobile, date of birth, city, role, an emergency contact and ID card photos, then agree to the terms and get a staff number. Black and gold, sunburst badge style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/card.css">
+<script>window.STAFF_TEAM = 'out';</script>
+</head>
+<body>
+<header class="bar"><div class="narrow barin">
+  <span class="brand"><img src="assets/logo-badge.png" alt="Rebelz Bartending"><span><b>Rebelz</b><small>Staff registration</small></span></span>
+  <span id="teamPill" class="pill reg">Regular team</span>
+</div></header>
+
+<main class="narrow">
+  <section class="hero">
+    <h1 id="title">Get your Rebelz staff ID card</h1>
+    <p id="intro">Fill this once for New Year's Eve and every Rebelz event after it. It takes about 3 minutes. Keep your Aadhaar card with you.</p>
+  </section>
+
+  <div id="closed" class="card hidden"><h2>Registrations are closed</h2><p class="muted" style="margin:0">Please contact the Rebelz office.</p></div>
+
+  <form id="f" novalidate>
+    <div class="hp" aria-hidden="true"><label>Website <input id="website" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+    <section class="card stack">
+      <h2><span class="n">1</span>Your photo</h2>
+      <div id="w_photo">
+        <label class="drop face" id="d_photo">
+          <input type="file" id="photo" accept="image/*" aria-describedby="photoTip">
+          <span class="thumb" id="t_photo">+</span>
+          <span><b>Take or upload a photo of your face</b><span id="photoTip">Plain background, face looking straight, no cap or sunglasses. This goes on your ID card.</span></span>
+        </label>
+        <div class="err" id="e_photo"></div>
+      </div>
+    </section>
+
+    <section class="card stack">
+      <h2><span class="n">2</span>About you</h2>
+      <div id="w_name"><label class="q" for="name">Full name <small>as on your Aadhaar</small></label>
+        <input type="text" id="name" autocomplete="name" maxlength="60"><div class="err" id="e_name"></div></div>
+      <div id="w_phone"><label class="q" for="phone">Mobile number <small>WhatsApp number if you have one</small></label>
+        <div class="phone"><span>+91</span><input type="tel" id="phone" inputmode="numeric" autocomplete="tel-national" maxlength="14"></div>
+        <div class="err" id="e_phone"></div></div>
+      <div id="w_dob"><label class="q" for="dob">Date of birth</label>
+        <input type="date" id="dob" max="2010-12-31" min="1950-01-01">
+        <div id="ageBox" class="agebox hidden"></div><div class="err" id="e_dob"></div></div>
+      <div id="w_agency" class="hidden"><label class="q" for="agency">Agency or team leader <small>who sent you to Rebelz</small></label>
+        <input type="text" id="agency" maxlength="60"><div class="err" id="e_agency"></div></div>
+      <div id="w_city"><span class="q" style="display:block;font-weight:600;margin-bottom:7px">City you work from</span>
+        <div class="chips" id="cities" role="radiogroup" aria-label="City"></div><div class="err" id="e_city"></div></div>
+    </section>
+
+    <section class="card stack">
+      <h2><span class="n">3</span>Emergency contact</h2>
+      <p class="muted small" style="margin:0">Someone we can call if anything happens to you at an event.</p>
+      <div class="grid2">
+        <div id="w_emName"><label class="q" for="emName">Their name</label>
+          <input type="text" id="emName" maxlength="60"><div class="err" id="e_emName"></div></div>
+        <div id="w_emRelation"><label class="q" for="emRelation">Relation to you</label>
+          <select id="emRelation"><option value="">Choose</option></select><div class="err" id="e_emRelation"></div></div>
+      </div>
+      <div id="w_emPhone"><label class="q" for="emPhone">Their mobile number</label>
+        <div class="phone"><span>+91</span><input type="tel" id="emPhone" inputmode="numeric" maxlength="14"></div>
+        <div class="err" id="e_emPhone"></div></div>
+    </section>
+
+    <section class="card stack">
+      <h2><span class="n">4</span>Aadhaar card</h2>
+      <p class="hint" id="maskHint">Please use a masked Aadhaar, which shows only the last 4 digits. You can download one free at myaadhaar.uidai.gov.in (Download Aadhaar, then tick "masked Aadhaar"). Or cover the first 8 digits with paper before you take the photo.</p>
+      <div id="w_aadhaar"><label class="q" for="aadhaar" id="aadhaarLabel">Last 4 digits of your Aadhaar number</label>
+        <input type="text" id="aadhaar" inputmode="numeric" autocomplete="off" maxlength="4"><div class="err" id="e_aadhaar"></div></div>
+      <div id="w_aadhaarFront">
+        <label class="drop doc" id="d_aadhaarFront"><input type="file" id="aadhaarFront" accept="image/*">
+          <span class="thumb" id="t_aadhaarFront">+</span><span><b>Aadhaar front</b><span>The side with your photo</span></span></label>
+        <div class="err" id="e_aadhaarFront"></div></div>
+      <div id="w_aadhaarBack">
+        <label class="drop doc" id="d_aadhaarBack"><input type="file" id="aadhaarBack" accept="image/*">
+          <span class="thumb" id="t_aadhaarBack">+</span><span><b>Aadhaar back</b><span>The side with your address</span></span></label>
+        <div class="err" id="e_aadhaarBack"></div></div>
+    </section>
+
+    <section class="card stack">
+      <h2><span class="n">5</span>Rebelz crew code of conduct</h2>
+      <p class="muted small" style="margin:0">Every Rebelz crew member follows these rules. Please read them all.</p>
+      <div class="rules" id="rulesBox" tabindex="0" aria-label="Rebelz crew code of conduct">
+        <ol>
+          <li><b>No drinking on duty:</b> no alcohol before or during an event, even if the host offers.</li>
+          <li><b>No stock theft:</b> no taking, hiding or pouring off bottles, ingredients or tools.</li>
+          <li><b>No cash and carry:</b> never take cash or payment from a client or guest. All payments go to Rebelz.</li>
+          <li><b>No side deals:</b> don&#x27;t share your number or take bookings from clients directly.</li>
+          <li><b>Never leave without telling:</b> inform your captain before stepping away or leaving the venue.</li>
+          <li><b>On time:</b> report at the given time, in full Rebelz uniform and grooming.</li>
+          <li><b>Serve 21+ only:</b> no alcohol to anyone under 21 or anyone visibly drunk.</li>
+          <li><b>Respect everyone:</b> polite with guests, hosts and venue staff; no arguments or bad language.</li>
+          <li><b>Phone away:</b> no personal calls or social media behind the bar, except event content you&#x27;re asked to shoot.</li>
+          <li><b>Report problems at once:</b> breakage, shortages, complaints or any incident go to your captain straight away.</li>
+          <li><b>Hand over properly:</b> count stock and return all equipment at close.</li>
+        </ol>
+        <p class="warnline">Breaking these may lead to removal from events, salary deduction for losses, and police action for theft.</p>
+      </div>
+      <p class="muted small" id="scrollTip" style="margin:0">Scroll to the end of the rules to agree.</p>
+      <div id="w_rules">
+        <label class="tick" id="rulesTick"><input type="checkbox" id="rules" disabled>
+          <span>I have read the Rebelz crew code of conduct and I agree to follow it.</span></label>
+        <div class="err" id="e_rules"></div>
+      </div>
+    </section>
+
+    <section class="card stack">
+      <h2><span class="n">6</span>Agree and send</h2>
+      <div id="w_consent">
+        <label class="tick"><input type="checkbox" id="consent">
+          <span>My details are true and the photos are mine. I understand that only staff aged 21 or older serve alcohol at Rebelz events, and staff under 21 work on mocktail and non-alcohol service. I agree that Rebelz Events and Promotion Pvt Ltd keeps these details privately, only to arrange my work, make my ID card and call my emergency contact if needed.</span></label>
+        <div class="err" id="e_consent"></div>
+      </div>
+      <button type="submit" class="wide" id="go">Register</button>
+      <div class="err" id="e_form" role="alert"></div>
+    </section>
+  </form>
+
+  <section id="done" class="card done hidden" aria-live="polite"></section>
+  <footer>Rebelz Events and Promotion Pvt Ltd · Your details are kept private and are never shared outside Rebelz.</footer>
+</main>
+
+<script src="config.js"></script>
+<script src="assets/core.js"></script>
+<script src="assets/qrcode.js"></script>
+<script src="assets/demo-photos.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/card.js"></script>
+<script>
+{
+  const A = STAFF_APP, $ = id => document.getElementById(id);
+  const team = window.STAFF_TEAM === 'out' || location.hash === '#outsourced' ? 'out' : 'reg';
+  const pics = { photo: '', aadhaarFront: '', aadhaarBack: '' };
+  let barAge = 21, digits = 4;
+
+  if (team === 'out') {
+    $('teamPill').className = 'pill out'; $('teamPill').textContent = 'Outsourced team';
+    $('title').textContent = 'Rebelz event partner registration';
+    $('intro').textContent = 'For staff who work at Rebelz events through an agency or team leader. Fill this once to get your Rebelz event partner ID card. It takes about 3 minutes. Keep your Aadhaar card with you.';
+    $('w_agency').classList.remove('hidden');
+  }
+  A.demoBanner(team === 'out'
+    ? 'Preview of the outsourced team form. Nothing you enter leaves this browser.'
+    : 'Preview of the regular team form. Nothing you enter leaves this browser.');
+
+  $('cities').innerHTML = Object.entries(STAFF.CITIES).map(([k, v]) =>
+    `<label class="chip"><input type="radio" name="city" value="${k}"><span>${A.esc(v)}</span></label>`).join('');
+  $('emRelation').insertAdjacentHTML('beforeend', STAFF.RELATIONS.map(r => `<option>${A.esc(r)}</option>`).join(''));
+
+  A.api('config').then(r => {
+    if (!r.ok) return;
+    barAge = r.settings.barAge; digits = r.settings.aadhaarDigits;
+    if (!r.settings.open) { $('f').classList.add('hidden'); $('closed').classList.remove('hidden'); }
+    if (digits === 12) {
+      $('aadhaarLabel').textContent = 'Aadhaar number (12 digits)';
+      $('aadhaar').maxLength = 14;
+      $('maskHint').classList.add('hidden');
+    }
+    showAge();
+  });
+
+  function showAge() {
+    const v = $('dob').value, box = $('ageBox');
+    const a = STAFF.age(v, new Date().toISOString());
+    if (a < 0 || a > 75) { box.classList.add('hidden'); return; }
+    box.classList.remove('hidden');
+    box.className = 'agebox ' + (a >= barAge ? 'bar' : 'mock');
+    box.textContent = a >= barAge
+      ? `You are ${a}. You can be placed on bar service, including alcohol.`
+      : a >= 18 ? `You are ${a}. You'll be placed on mocktail and non-alcohol service until you turn ${barAge}.`
+      : `You are ${a}. You need to be 18 or older to register.`;
+  }
+  $('dob').addEventListener('input', showAge);
+
+  function pick(key, make) {
+    $(key).addEventListener('change', () => {
+      const file = $(key).files[0];
+      if (!file) return;
+      $('e_' + key).textContent = '';
+      $('t_' + key).textContent = '…';
+      make(file).then(url => {
+        pics[key] = url;
+        $('t_' + key).innerHTML = `<img src="${url}" alt="">`;
+        $('d_' + key).classList.add('has');
+        $('w_' + key).classList.remove('bad');
+      }).catch(e => { pics[key] = ''; $('t_' + key).textContent = '+'; $('e_' + key).textContent = e.message; });
+    });
+  }
+  // The code of conduct tick unlocks once the rules have been scrolled to the end.
+  function rulesRead() {
+    const b = $('rulesBox');
+    if (b.scrollHeight - b.scrollTop - b.clientHeight < 12) {
+      $('rules').disabled = false; $('scrollTip').classList.add('hidden'); $('rulesTick').classList.remove('locked');
+    }
+  }
+  $('rulesTick').classList.add('locked');
+  $('rulesBox').addEventListener('scroll', rulesRead);
+  setTimeout(rulesRead, 300);
+  pick('photo', A.facePhoto); pick('aadhaarFront', A.docPhoto); pick('aadhaarBack', A.docPhoto);
+
+  const fields = ['photo', 'name', 'phone', 'dob', 'agency', 'city', 'emName', 'emRelation', 'emPhone', 'aadhaar', 'aadhaarFront', 'aadhaarBack', 'rules', 'consent'];
+  function clearErrs() { fields.forEach(k => { $('e_' + k).textContent = ''; $('w_' + k).classList.remove('bad'); }); $('e_form').textContent = ''; }
+  const radio = n => (document.querySelector(`input[name=${n}]:checked`) || {}).value || '';
+
+  $('f').addEventListener('submit', e => {
+    e.preventDefault();
+    clearErrs();
+    const body = {
+      team, website: $('website').value, name: $('name').value, phone: $('phone').value, dob: $('dob').value,
+      agency: $('agency').value, city: radio('city'), emName: $('emName').value,
+      emRelation: $('emRelation').value, emPhone: $('emPhone').value, aadhaar: $('aadhaar').value,
+      photo: pics.photo, aadhaarFront: pics.aadhaarFront, aadhaarBack: pics.aadhaarBack, rules: $('rules').checked, consent: $('consent').checked
+    };
+    $('go').disabled = true; $('go').textContent = 'Sending your details…';
+    A.api('register', body).then(r => {
+      $('go').disabled = false; $('go').textContent = 'Register';
+      if (!r.ok) {
+        if (r.fields) {
+          let first = '';
+          for (const k in r.fields) { if (!$('e_' + k)) continue; $('e_' + k).textContent = r.fields[k]; $('w_' + k).classList.add('bad'); first = first || k; }
+          if (first) $('w_' + first).scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        $('e_form').textContent = r.message;
+        return;
+      }
+      done(r, body);
+    });
+  });
+
+  function done(r, body) {
+    $('f').classList.add('hidden');
+    $('done').innerHTML = `<h2 style="justify-content:center">Registration received</h2>
+      <p class="muted" style="margin:0">Your reference</p><div class="big">${A.esc(r.ref)}</div>
+      <div class="donepic"><img src="${pics.photo}" alt=""></div>
+      <p>Thank you, ${A.esc(r.name)}. Rebelz will check your details and approve your ID card. You'll get your staff number and printed card from Rebelz.</p>
+      <p class="muted small" style="margin:0">Need to change something? Contact the Rebelz office and quote your reference.</p>`;
+    $('done').classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

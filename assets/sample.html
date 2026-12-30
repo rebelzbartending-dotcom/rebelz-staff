@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rebelz staff ID card sample</title>
+<meta name="claude:search" content="Sample staff ID cards for a bartending company, front and back, in black and gold with a sunburst badge behind the photo. Shows a regular team card and an outsourced partner card in ivory and copper, with a crew ribbon, staff number and a QR code to check the card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/card.css">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0b0907;color:#f4ecdc;font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:28px 18px 50px}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 8px;color:#f6d36b}
+p{margin:0 0 12px;max-width:68ch;color:#cdbfa4}
+.set{margin-top:30px}
+.set h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;margin:0 0 4px}
+.cards{display:flex;flex-wrap:wrap;gap:26px;margin-top:16px;--u:min(5.2px,1.4vw)}
+.cards figure{margin:0}
+.cards figcaption{font-size:14px;color:#b9ad95;margin-top:10px;text-align:center}
+.note{font-size:13px;color:#9d9179;margin-top:28px}
+ul{padding-left:20px;color:#cdbfa4;max-width:70ch}
+li{margin:4px 0}
+b.g{color:#f6d36b}
+@media(max-width:620px){.cards{--u:min(5.2px,3.2vw);gap:16px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Rebelz staff ID cards</h1>
+  <p>Standard ID card size (54 × 85.6 mm), printed both sides. The sunburst behind the photo comes from the Rebelz Bartending badge.</p>
+  <ul>
+    <li><b class="g">Regular team:</b> black and gold card, numbers like RBZ-VJA-0007.</li>
+    <li><b class="g">Outsourced team:</b> ivory and copper card marked "Event partner", with their agency name, numbers like RBZ-OS-VJA-0003.</li>
+    <li><b class="g">Ribbon:</b> "Bar crew" on every card.</li>
+    <li><b class="g">Approval:</b> you check each person in the admin panel, place their photo in the circle, and approve. Only then is their staff number and card made.</li>
+    <li><b class="g">Position:</b> you give it when you approve someone, such as Senior team leader, Team leader or Bartender. Staff don't pick it on the form.</li>
+    <li><b class="g">Back:</b> emergency contact, a QR that opens a check page showing the person's photo and status, and the authorised signature.</li>
+  </ul>
+  <div id="sets"></div>
+  <p class="note">The first card uses your photo, with sample details; the second is a made-up person. No Aadhaar details go on the card.</p>
+</main>
+<script src="config.js"></script>
+<script src="assets/qrcode.js"></script>
+<script src="assets/demo-photos.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/card.js"></script>
+<script>
+{
+  STAFF_APP.demoBanner('Sample cards with made-up staff.');
+  const people = [
+    { title: 'Regular team', p: { id: 'RBZ-VJA-0001', token: 'K7PQ2XMA', team: 'reg', name: 'Daniel Pagidipalli', roleLabel: 'Senior team leader', cityLabel: 'Vijayawada', bar: true, emName: 'Emergency contact', emRelation: 'Relation', emPhone: '919000012345', photoUrl: 'assets/sample-daniel.jpg' } },
+    { title: 'Outsourced team', p: { id: 'RBZ-OS-VJA-0003', token: 'H3WD9YRC', team: 'out', agency: 'Sai Events crew', name: 'Meghana P', roleLabel: 'Bartender', cityLabel: 'Vijayawada', bar: false, emName: 'Suresh P', emRelation: 'Father', emPhone: '919000067890', photoUrl: RBZ_DEMO_PHOTO(1) } }
+  ];
+  document.getElementById('sets').innerHTML = people.map(x =>
+    `<section class="set"><h2>${RBZ_CARD.esc(x.title)}</h2><div class="cards">
+      <figure>${RBZ_CARD.front(x.p)}<figcaption>Front</figcaption></figure>
+      <figure>${RBZ_CARD.back(x.p)}<figcaption>Back</figcaption></figure>
+    </div></section>`).join('');
+}
+</script>
+</body>
+</html>

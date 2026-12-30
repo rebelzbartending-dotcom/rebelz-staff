@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rebelz staff card check</title>
+<meta name="claude:search" content="Card check page for a bartending company's staff ID. Scanning the QR code on a staff card opens this page, which shows the person's photo, name, role, team and whether the card is active. Black and gold.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.vc{text-align:center;margin-top:30px}
+.vc .ph{width:180px;height:240px;margin:0 auto 14px;border-radius:18px;overflow:hidden;border:3px solid var(--gold);background:var(--panel2)}
+.vc .ph img{width:100%;height:100%;object-fit:cover}
+.ok,.no{font-weight:600;border-radius:999px;padding:8px 18px;display:inline-block;margin:6px 0 12px}
+.ok{background:rgba(127,212,154,.15);color:var(--ok)}.no{background:rgba(255,138,122,.15);color:var(--bad)}
+.vc .t{display:inline-block;font-size:13px;font-weight:600;border:1px solid currentColor;border-radius:999px;padding:3px 10px;margin:2px}
+</style>
+</head>
+<body>
+<header class="bar"><div class="narrow barin"><span class="brand"><img src="assets/logo-badge.png" alt="Rebelz Bartending"><span><b>Rebelz</b><small>Staff card check</small></span></span></div></header>
+<main class="narrow"><section class="card vc" id="out"><p class="muted" style="margin:0">Checking the card…</p></section>
+<footer>Rebelz Events and Promotion Pvt Ltd</footer></main>
+<script src="config.js"></script>
+<script src="assets/core.js"></script>
+<script src="assets/demo-photos.js"></script>
+<script src="assets/app.js"></script>
+<script>
+{
+  const A = STAFF_APP, esc = A.esc, out = document.getElementById('out');
+  const raw = decodeURIComponent(location.hash.replace(/^#/, '')), dot = raw.lastIndexOf('.');
+  const id = A.DEMO && !raw ? 'RBZ-VJA-0001' : raw.slice(0, dot), token = A.DEMO && !raw ? 'DEMO1000' : raw.slice(dot + 1);
+  A.demoBanner('Preview: this shows a sample staff member.');
+  if (!id || !token) out.innerHTML = '<h2>No card to check</h2><p class="muted" style="margin:0">Scan the QR code on the back of a Rebelz staff card.</p>';
+  else A.api('verify', { id, token }).then(r => {
+    if (!r.ok) { out.innerHTML = `<h2>Not found</h2><span class="no">${esc(r.message)}</span>`; return; }
+    out.innerHTML = `<div class="ph">${r.photo ? `<img src="${r.photo}" alt="">` : ''}</div>
+      <h2>${esc(r.name)}</h2>
+      <p class="muted" style="margin:0">${esc(r.role)} · ${esc(r.city)}</p>
+      <p style="margin:6px 0">${esc(r.id)}</p>
+      <span class="${r.active ? 'ok' : 'no'}">${r.active ? 'Active Rebelz staff' : 'This card is no longer active'}</span><br>
+      <span class="t" style="color:var(--gold2)">${r.team === 'out' ? 'Event partner' + (r.agency ? ', ' + esc(r.agency) : '') : 'Regular team'}</span>
+      <span class="t" style="color:${r.bar ? 'var(--gold2)' : '#8ee0d4'}">${r.bar ? 'Bar crew 21+' : 'Mocktail crew'}</span>`;
+  });
+}
+</script>
+</body>
+</html>
