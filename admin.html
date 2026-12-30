@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Owner dashboard for a bartending company's staff register. Lists staff with photo, team, role, city, contacts and a bar crew or mocktail crew tag, with filters, a detail panel to check and edit each person, and printable ID card sheets front and back. Black and gold.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css">
-<link rel="stylesheet" href="assets/card.css">
+<link rel="stylesheet" href="assets/style.css?v=20261230c">
+<link rel="stylesheet" href="assets/card.css?v=20261230c">
 <style>
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 14px}
 .tabs button{background:transparent;color:var(--muted);border-color:var(--line);min-height:42px;padding:8px 16px}
@@ -163,12 +163,12 @@ dt{color:var(--muted)}dd{margin:0}
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Staff details"><div class="sheet" id="sheet"></div></div>
 <div id="print"></div>
 
-<script src="config.js"></script>
-<script src="assets/core.js"></script>
-<script src="assets/qrcode.js"></script>
-<script src="assets/demo-photos.js"></script>
-<script src="assets/app.js"></script>
-<script src="assets/card.js"></script>
+<script src="config.js?v=20261230c"></script>
+<script src="assets/core.js?v=20261230c"></script>
+<script src="assets/qrcode.js?v=20261230c"></script>
+<script src="assets/demo-photos.js?v=20261230c"></script>
+<script src="assets/app.js?v=20261230c"></script>
+<script src="assets/card.js?v=20261230c"></script>
 <script>
 {
   const A = STAFF_APP, $ = id => document.getElementById(id), esc = A.esc;
@@ -203,15 +203,18 @@ dt{color:var(--muted)}dd{margin:0}
   }
   function alertMsg(m) { $('shown').textContent = m; }
 
+  // Photos load in small batches; when one arrives for the person open in the editor, it shows there too.
+  let onPhotos = null;
   function fetchPhotos() {
     const need = staff.map(s => s.photo).filter(f => f && !(f in photos));
     if (!need.length) return;
-    const batch = need.slice(0, 25);
+    const batch = need.slice(0, 8);
     batch.forEach(f => photos[f] = '');
     A.api('photos', { pin: PIN, ids: batch }).then(r => {
       if (r.ok) Object.assign(photos, r.photos);
       render();
-      if (need.length > 25) fetchPhotos();
+      if (onPhotos) onPhotos();
+      if (need.length > 8) fetchPhotos();
     });
   }
 
@@ -277,6 +280,10 @@ dt{color:var(--muted)}dd{margin:0}
     const f = driveLink(s.aadhaarFront), b = driveLink(s.aadhaarBack), isNum = numbered(s);
     let [fz, fx, fy] = (s.photoFit || '1,0,0').split(',').map(Number);
     let photoUrl = photos[s.photo] || '';
+    onPhotos = () => { if (!photoUrl && photos[s.photo] && $('edCard')) { photoUrl = photos[s.photo]; draw(); place(); } };
+    if (!photoUrl && s.photo) {
+      A.api('photos', { pin: PIN, ids: [s.photo] }).then(r => { if (r.ok) { Object.assign(photos, r.photos); onPhotos && onPhotos(); } });
+    }
     const opts = (o, v, keys) => (keys || Object.keys(o)).map(k => `<option value="${k}" ${k === v ? 'selected' : ''}>${esc(o[k])}</option>`).join('');
     $('sheet').innerHTML = `<div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(s.name)}</h2><button class="ghost sm" id="mClose">Close</button></div>
       <p class="muted" style="margin:4px 0 16px">${isNum ? 'Staff number ' : 'Reference '}${esc(s.id)} · registered ${esc(A.fmtDate(s.created))} · <span class="t ${esc(s.status)}">${esc(STAFF.STATUSES[s.status] || s.status)}</span></p>
@@ -406,7 +413,7 @@ dt{color:var(--muted)}dd{margin:0}
       A.api('remove', { pin: PIN, id: s.id }).then(r => { if (!r.ok) { $('mMsg').textContent = r.message; return; } sel.delete(s.id); closeModal(); load(); });
     };
   }
-  function closeModal() { $('modal').classList.add('hidden'); $('sheet').innerHTML = ''; }
+  function closeModal() { onPhotos = null; $('modal').classList.add('hidden'); $('sheet').innerHTML = ''; }
   $('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modal').classList.contains('hidden')) closeModal(); });
 
