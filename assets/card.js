@@ -33,7 +33,15 @@
   function logo(cls) { return '<img class="' + (cls || 'lg') + '" src="' + (C.LOGO || 'assets/logo-badge.png') + '" alt="Rebelz Bartending">'; }
   // photoFit "zoom,x,y" is how the admin placed the photo in the frame.
   function fitStyle(f) {
-    var v = String(f || '').split(',').map(Number);
+    f = String(f || '');
+    if (/^c:/.test(f)) {
+      var c = f.slice(2).split(',').map(Number);
+      if (c.length !== 4 || c.some(isNaN) || c[2] <= 0) return '';
+      var w = 100 / c[2];
+      return ' style="position:absolute;max-width:none;object-fit:fill;transform:none;width:' + w.toFixed(3) + '%;height:auto;left:' +
+        (50 - c[0] * w).toFixed(3) + '%;top:' + (50 - c[1] * c[3] * w).toFixed(3) + '%"';
+    }
+    var v = f.split(',').map(Number);
     if (v.length !== 3 || v.some(isNaN)) return '';
     return ' style="transform:translate(' + v[1] + '%,' + v[2] + '%) scale(' + v[0] + ')"';
   }

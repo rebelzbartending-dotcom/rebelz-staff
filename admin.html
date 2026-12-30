@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Owner dashboard for a bartending company's staff register. Lists staff with photo, team, role, city, contacts and a bar crew or mocktail crew tag, with filters, a detail panel to check and edit each person, and printable ID card sheets front and back. Black and gold.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261230c">
-<link rel="stylesheet" href="assets/card.css?v=20261230c">
+<link rel="stylesheet" href="assets/style.css?v=20261230d">
+<link rel="stylesheet" href="assets/card.css?v=20261230d">
 <style>
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 14px}
 .tabs button{background:transparent;color:var(--muted);border-color:var(--line);min-height:42px;padding:8px 16px}
@@ -50,6 +50,9 @@ dt{color:var(--muted)}dd{margin:0}
 @media(max-width:700px){.det{grid-template-columns:minmax(0,1fr)!important}}
 .sl{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:10px;font-size:14px;color:var(--muted);margin:6px 0}
 .sl input{accent-color:var(--gold);width:100%;min-height:32px}
+.crop{position:relative;height:300px;border:1px solid var(--line);border-radius:12px;background:#0b0907;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;cursor:crosshair;user-select:none}
+.crop img{max-width:100%;max-height:300px;display:block;pointer-events:none;-webkit-user-drag:none}
+.ring{position:absolute;border-radius:50%;border:3px solid #f6c93a;box-shadow:0 0 0 9999px rgba(0,0,0,.55);cursor:grab;pointer-events:none}
 .full{margin:10px 0}
 .fullbox{margin-top:4px;height:180px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .fullbox img{max-width:100%;max-height:178px;width:auto;height:auto;display:block}
@@ -163,12 +166,12 @@ dt{color:var(--muted)}dd{margin:0}
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Staff details"><div class="sheet" id="sheet"></div></div>
 <div id="print"></div>
 
-<script src="config.js?v=20261230c"></script>
-<script src="assets/core.js?v=20261230c"></script>
-<script src="assets/qrcode.js?v=20261230c"></script>
-<script src="assets/demo-photos.js?v=20261230c"></script>
-<script src="assets/app.js?v=20261230c"></script>
-<script src="assets/card.js?v=20261230c"></script>
+<script src="config.js?v=20261230d"></script>
+<script src="assets/core.js?v=20261230d"></script>
+<script src="assets/qrcode.js?v=20261230d"></script>
+<script src="assets/demo-photos.js?v=20261230d"></script>
+<script src="assets/app.js?v=20261230d"></script>
+<script src="assets/card.js?v=20261230d"></script>
 <script>
 {
   const A = STAFF_APP, $ = id => document.getElementById(id), esc = A.esc;
@@ -272,15 +275,37 @@ dt{color:var(--muted)}dd{margin:0}
   $('bClear').onclick = () => { sel.clear(); render(); };
   $('bCards').onclick = () => { document.querySelector('input[name=which][value=sel]').checked = true; showTab('cards'); };
 
+  /* ----- face finder: loads the small detector from this site on first use ----- */
+  let faceReady = null;
+  function loadScript(src) {
+    return new Promise((res, rej) => { const e = document.createElement('script'); e.src = src; e.onload = res; e.onerror = rej; document.head.appendChild(e); });
+  }
+  function findFace(img) {
+    if (!faceReady) {
+      faceReady = loadScript('assets/face/face-api.js?v=1')
+        .then(() => faceapi.nets.tinyFaceDetector.loadFromUri('assets/face'))
+        .catch(() => { faceReady = null; throw new Error('detector'); });
+    }
+    const timeout = new Promise(r => setTimeout(() => r(null), 20000));
+    return Promise.race([timeout, faceReady.then(() => faceapi.detectAllFaces(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.35 })))
+      .then(list => {
+        if (!list || !list.length) return null;
+        const best = list.sort((a, b) => b.box.width * b.box.height - a.box.width * a.box.height)[0].box;
+        return { x: best.x, y: best.y, width: best.width, height: best.height };
+      })]).catch(() => null);
+  }
+
   /* ----- one person: check, place the photo, approve ----- */
   function driveLink(fid) { return /^demo/.test(fid) || !fid ? '' : 'https://drive.google.com/file/d/' + encodeURIComponent(fid) + '/view'; }
   function openPerson(id) {
     const s = staff.find(x => x.id === id);
     if (!s) return;
     const f = driveLink(s.aadhaarFront), b = driveLink(s.aadhaarBack), isNum = numbered(s);
-    let [fz, fx, fy] = (s.photoFit || '1,0,0').split(',').map(Number);
+    // crop = the circle drawn on the full photo: centre (share of width / height), size (share of width), aspect (height / width).
+    let crop = /^c:/.test(s.photoFit || '') ? s.photoFit.slice(2).split(',').map(Number) : null;
+    let oldFit = crop ? '' : (s.photoFit || '');
     let photoUrl = photos[s.photo] || '';
-    onPhotos = () => { if (!photoUrl && photos[s.photo] && $('edCard')) { photoUrl = photos[s.photo]; draw(); place(); } };
+    onPhotos = () => { if (!photoUrl && photos[s.photo] && $('edCard')) { photoUrl = photos[s.photo]; loadCrop(); } };
     if (!photoUrl && s.photo) {
       A.api('photos', { pin: PIN, ids: [s.photo] }).then(r => { if (r.ok) { Object.assign(photos, r.photos); onPhotos && onPhotos(); } });
     }
@@ -290,12 +315,10 @@ dt{color:var(--muted)}dd{margin:0}
       <div class="det">
         <div class="ed">
           <div id="edCard" class="edcard"></div>
-          <p class="muted small" style="margin:8px 0 4px">Drag the photo, or use the sliders, until the face sits well in the circle. Zoom out to see more of the photo.</p>
-          <label class="sl">Zoom <input type="range" id="fz" min="0.5" max="3" step="0.01"></label>
-          <label class="sl">Left / right <input type="range" id="fx" min="-50" max="50" step="0.5"></label>
-          <label class="sl">Up / down <input type="range" id="fy" min="-50" max="50" step="0.5"></label>
-          <div class="row"><button class="ghost sm" id="fReset">Reset position</button></div>
-          <div class="full"><small class="muted">Photo they sent, in full</small><div class="fullbox" id="fullBox"></div></div>
+          <p class="muted small" style="margin:10px 0 6px">The whole photo they sent is below. Drag the gold circle onto the face and set its size. The card above shows exactly what's inside the circle.</p>
+          <div class="crop" id="crop"><span class="muted small" id="cropMsg">Loading photo…</span><img id="cropImg" alt="Full photo" class="hidden"><div class="ring hidden" id="ring"></div></div>
+          <label class="sl">Circle size <input type="range" id="cSize" min="0.08" max="1" step="0.005"></label>
+          <div class="row"><button class="ghost sm" id="cAuto">Auto-fit face</button><span class="small muted" id="autoMsg"></span></div>
           <label class="btn sm wide upl">Upload a new photo<input type="file" id="newPhoto" accept="image/*"></label>
           <div class="small muted" id="phMsg">If their photo isn't good, upload a better one here. It replaces theirs on the card.</div>
         </div>
@@ -328,7 +351,7 @@ dt{color:var(--muted)}dd{margin:0}
         </div>
       </div>
       ${isNum ? `<div class="cardsrow" id="bothCards"></div>` : ''}`;
-    const fitStr = () => [fz, fx, fy].join(',');
+    const fitStr = () => crop ? 'c:' + crop.map(n => Math.round(n * 10000) / 10000).join(',') : oldFit;
     function data() {
       const team = $('mTeam').value, role = $('mRole').value;
       return Object.assign({}, s, {
@@ -338,46 +361,95 @@ dt{color:var(--muted)}dd{margin:0}
       });
     }
     function draw() {
-      $('fullBox').innerHTML = photoUrl ? `<img src="${photoUrl}" alt="Full photo">` : '<span class="muted small">No photo yet</span>';
       $('edCard').innerHTML = RBZ_CARD.front(data());
       $('agWrap').classList.toggle('hidden', $('mTeam').value !== 'out');
       if ($('bothCards')) $('bothCards').innerHTML = RBZ_CARD.back(data());
-      bindDrag();
     }
+    // Put the gold ring where the crop says, and refresh the card.
     function place() {
-      $('fz').value = fz; $('fx').value = fx; $('fy').value = fy;
-      const img = document.querySelector('#edCard .pic img');
-      if (img) img.style.transform = `translate(${fx}%,${fy}%) scale(${fz})`;
+      const img = $('cropImg');
+      if (!crop || !img || !img.clientWidth) { draw(); return; }
+      const W = img.clientWidth, H = img.clientHeight, d = crop[2] * W;
+      const ring = $('ring');
+      ring.style.width = ring.style.height = d + 'px';
+      ring.style.left = (img.offsetLeft + crop[0] * W - d / 2) + 'px';
+      ring.style.top = (img.offsetTop + crop[1] * H - d / 2) + 'px';
+      $('cSize').value = crop[2];
+      draw();
     }
-    function bindDrag() {
-      const pic = document.querySelector('#edCard .pic');
-      if (!pic) return;
-      let start = null;
-      pic.style.cursor = 'grab'; pic.style.touchAction = 'none';
-      pic.onpointerdown = e => { start = { x: e.clientX, y: e.clientY, fx, fy, w: pic.clientWidth || 1 }; pic.setPointerCapture(e.pointerId); };
-      pic.onpointermove = e => {
-        if (!start) return;
-        fx = Math.max(-50, Math.min(50, start.fx + (e.clientX - start.x) / start.w * 100));
-        fy = Math.max(-50, Math.min(50, start.fy + (e.clientY - start.y) / start.w * 100));
-        fx = Math.round(fx * 2) / 2; fy = Math.round(fy * 2) / 2; place();
+    // A sensible circle when no face is found: centred, upper part of the photo.
+    function guess(a) {
+      return a >= 1 ? [0.5, 0.36, 0.8, a] : [0.5, 0.45, 0.8 * a, a];
+    }
+    function loadCrop() {
+      if (!photoUrl) { $('cropMsg').textContent = 'No photo yet'; draw(); return; }
+      const img = $('cropImg');
+      img.onload = () => {
+        $('cropMsg').classList.add('hidden'); img.classList.remove('hidden'); $('ring').classList.remove('hidden');
+        const a = img.naturalHeight / img.naturalWidth;
+        $('cSize').max = Math.max(1, 1 / a).toFixed(3);
+        if (!crop) { crop = guess(a); place(); autoFit(); } else { crop[3] = a; place(); }
       };
-      pic.onpointerup = pic.onpointercancel = () => { start = null; };
+      img.src = photoUrl;
     }
-    ['fz', 'fx', 'fy'].forEach(k => $(k).addEventListener('input', () => { fz = +$('fz').value; fx = +$('fx').value; fy = +$('fy').value; place(); }));
-    $('fReset').onclick = () => { fz = 1; fx = 0; fy = 0; place(); };
-    $('mRole').onchange = $('mTeam').onchange = () => { draw(); place(); };
-    $('mAgency').oninput = () => { draw(); place(); };
+    // Find the face and put the circle round it (face detector runs in the browser, nothing is sent anywhere).
+    function autoFit() {
+      const img = $('cropImg');
+      if (!img || !img.naturalWidth) return;
+      $('autoMsg').textContent = 'Finding the face…';
+      findFace(img).then(f => {
+        if (!$('cropImg')) return;
+        const W = img.naturalWidth, H = img.naturalHeight, a = H / W;
+        if (!f) { crop = guess(a); $('autoMsg').textContent = 'No face found, so I centred it. Drag the circle if needed.'; place(); return; }
+        const size = Math.max(f.width, f.height) * 2.1;
+        crop = [(f.x + f.width / 2) / W, (f.y + f.height / 2 + f.height * 0.12) / H, Math.min(Number($('cSize').max), size / W), a];
+        $('autoMsg').textContent = 'Face found and centred.';
+        place();
+      });
+    }
+    function bindCrop() {
+      const box = $('crop'), img = $('cropImg');
+      let start = null;
+      box.onpointerdown = e => {
+        if (!crop || !img.clientWidth) return;
+        const r = img.getBoundingClientRect();
+        // A press outside the ring moves the circle there; a press on the ring drags it.
+        const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        const dx = (px - crop[0]) * r.width, dy = (py - crop[1]) * r.height;
+        if (Math.hypot(dx, dy) > crop[2] * r.width / 2) { crop[0] = px; crop[1] = py; place(); }
+        start = { x: e.clientX, y: e.clientY, cx: crop[0], cy: crop[1], w: r.width, h: r.height };
+        box.setPointerCapture(e.pointerId);
+      };
+      box.onpointermove = e => {
+        if (!start) return;
+        crop[0] = Math.max(0, Math.min(1, start.cx + (e.clientX - start.x) / start.w));
+        crop[1] = Math.max(0, Math.min(1, start.cy + (e.clientY - start.y) / start.h));
+        place();
+      };
+      box.onpointerup = box.onpointercancel = () => { start = null; };
+      box.onwheel = e => {
+        if (!crop) return;
+        e.preventDefault();
+        crop[2] = Math.max(0.08, Math.min(Number($('cSize').max), crop[2] * (e.deltaY > 0 ? 1.06 : 0.94)));
+        place();
+      };
+    }
+    $('cSize').addEventListener('input', () => { if (crop) { crop[2] = Number($('cSize').value); place(); } });
+    $('cAuto').onclick = autoFit;
+    bindCrop();
+    $('mRole').onchange = $('mTeam').onchange = () => draw();
+    $('mAgency').oninput = () => draw();
     $('newPhoto').onchange = () => {
       const file = $('newPhoto').files[0];
       if (!file) return;
       $('phMsg').textContent = 'Saving the new photo…';
       A.facePhoto(file).then(url => A.api('setPhoto', { pin: PIN, id: s.id, photo: url }).then(r => {
         if (!r.ok) { $('phMsg').textContent = r.message; return; }
-        photos[r.photo] = url; s.photo = r.photo; photoUrl = url; fz = 1; fx = 0; fy = 0;
-        $('phMsg').textContent = 'New photo saved. Place it in the circle, then approve or save.'; draw(); place();
+        photos[r.photo] = url; s.photo = r.photo; photoUrl = url; crop = null; oldFit = '';
+        $('phMsg').textContent = 'New photo saved. Check the circle, then approve or save.'; loadCrop();
       })).catch(e => { $('phMsg').textContent = e.message; });
     };
-    draw(); place();
+    draw(); loadCrop();
     $('modal').classList.remove('hidden');
     $('mClose').onclick = closeModal;
     const fields = () => ({ team: $('mTeam').value, role: $('mRole').value, agency: $('mAgency').value, note: $('mNote').value, photoFit: fitStr() });
