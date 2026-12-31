@@ -72,4 +72,20 @@
 .idc .sign small{border-top:.25em solid currentColor;padding-top:.6em}
 .idc .web{text-align:center;font-size:2.4em;color:var(--gold2);line-height:1}
 
+/* card holder on the back, so each back can be matched to its front */
+.idc .hold{text-align:center;line-height:1.15}
+.idc .hold small{font-size:2em;opacity:.7}
+.idc .hold b{font-family:"Cormorant Garamond",Georgia,serif;font-size:3.3em;font-weight:700;color:var(--gold2);margin-top:.1em;overflow-wrap:anywhere}
+.idc .hold span{font-size:2.4em;font-weight:600;letter-spacing:.1em;margin-top:.2em;font-variant-numeric:tabular-nums}
+.idc.back.hasholder{gap:1.3em}
+.idc.back.hasholder .qr{gap:.8em}
+.idc.back.hasholder .qr svg{width:15em;height:15em}
+.idc.back.hasholder .sign img{height:7em}
+.idc .hold.big{padding:4em 0 2em}
+.idc .hold.big b{font-size:5.4em}
+/* blank event card: no photo, no name */
+.idc .bt{position:absolute;inset:0;display:flex!important;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#3a2a1a,#140e08);color:#f6d36b}
+.idc.out .bt{background:radial-gradient(circle at 50% 35%,#a9521f,#5a2a0e);color:#fbe7b4}
+.idc .bt b{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:6.6em;line-height:.95;letter-spacing:.06em}
+.idc .vt{font-size:2.4em;margin-top:.7em;opacity:.85}
 @media print{.idc{box-shadow:none;--u:var(--pu,1mm)}}

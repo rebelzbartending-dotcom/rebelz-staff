@@ -47,6 +47,7 @@
     return ' style="transform:translate(' + v[1] + '%,' + v[2] + '%) scale(' + v[0] + ')"';
   }
   function photo(p) {
+    if (p.blank) return '<span class="bt"><b>BAR</b><b>TEAM</b></span>';
     return p.photoUrl
       ? '<img src="' + esc(p.photoUrl) + '" alt=""' + fitStyle(p.photoFit) + '>'
       : '<span class="nopic">Photo</span>';
@@ -93,10 +94,11 @@
     return '<div class="idc front ' + (out ? 'out' : 'reg') + '"' + wStyle() + '>' + rays(out) +
       '<div class="head">' + logo() + '<div class="bnd"><b>Rebelz</b><span>Bartending Services</span></div></div>' +
       '<div class="medal">' + burst(out) + '<div class="pic">' + photo(p) + '</div></div>' +
+      (p.blank ? '<div class="who"><div class="rl">Rebelz event crew</div><div class="ev">Event partner</div><div class="vt">Valid for this event only</div></div>' :
       '<div class="who"><div class="nm' + (len > 22 ? ' xlong' : len > 14 ? ' long' : '') + '">' + esc(p.name) + '</div>' +
       '<div class="rl">' + [p.roleLabel, p.cityLabel].filter(Boolean).map(esc).join(' · ') + '</div>' +
       (out ? '<div class="ev">' + esc(p.event ? p.event : 'Event partner') + '</div>' : '') +
-      '<div class="num">' + esc(p.id) + '</div></div>' +
+      '<div class="num">' + esc(p.id) + '</div></div>') +
       '<div class="strip"><span>' + esc(CREW[p.role] || 'Bar crew') + '</span></div></div>';
   }
 
@@ -110,11 +112,14 @@
       ? '<div class="sec small">Outsourced staff' + (p.agency ? ' through ' + esc(p.agency) : '') +
         (p.event ? ', for ' + esc(p.event) + ' only' : ', for this event only') + '.</div>'
       : '<div class="sec small">This card belongs to Rebelz. If found, please return it.</div>';
-    return '<div class="idc back ' + (out ? 'out' : 'reg') + '"' + wStyle() + '>' + rays(out) +
+    return '<div class="idc back ' + (out ? 'out' : 'reg') + (p.name && !p.blank ? ' hasholder' : '') + '"' + wStyle() + '>' + rays(out) +
       '<div class="bhead">' + logo() + '<div><b>' + esc(C.COMPANY || 'Rebelz Events and Promotion Pvt Ltd') + '</b><i class="mot">Think of party, think of us</i></div></div>' +
       em +
+      (p.blank ? '<div class="hold big"><small>Card holder</small><b>Rebelz bar team</b><span>Event card, valid for this event only</span></div>' +
+        '<div class="sec small">This card belongs to Rebelz. If found, please return it.</div>' :
       '<div class="qr">' + qrSvg(verifyUrl(p)) + '<span>Scan to check this card</span></div>' +
-      who +
+      (p.name ? '<div class="hold"><small>Card holder</small><b>' + esc(p.name) + '</b><span>' + esc(p.id) + '</span></div>' : '') +
+      who) +
       '<div class="foot"><div class="sign">' +
       (sig ? '<img src="' + esc(sig) + '" alt="Signature">' : '<span class="blank"></span>') +
       '<small>Authorised signatory</small></div></div>' +
